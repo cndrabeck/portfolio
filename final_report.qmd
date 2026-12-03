@@ -1,0 +1,76 @@
+---
+title: "Shark and Awe Podcast Analytics"
+subtitle: "Audience Growth, Platform Distribution, and Global Reach Over One Year"
+author: "Candace Drabeck"
+format: pdf
+editor: source
+---
+
+```{r setup}
+#| include: false
+
+library(tidyverse)
+library(sf)
+library(rnaturalearth)
+library(rnaturalearthdata)
+library(ggspatial)
+library(here)
+
+engagement_clean <- read_rds(here("data/processed/engagement_clean.rds"))
+apps_clean <- read_rds(here("data/processed/apps_clean.rds"))
+geo_raw <- read_csv(here("data/raw/geolocation.csv"), show_col_types = FALSE)
+```
+
+# Introduction
+
+Shark and Awe is a shark conservation podcast launched in August 2025 with the goal of making shark research and marine conservation more accessible to a general audience. This analysis was conducted after the podcast was live for one year. Understanding how its audience has grown, where listeners are tuning in from, and which platforms they use provides valuable insight into the reach and impact of science communication efforts. These analytics are being used to
+measure engagement and refine outreach strategies moving into the future. This report analyzes Shark and Awe's first-year listener data to identify trends in audience growth, platform preferences, and geographic distribution.
+
+# Objectives
+
+This report intends to address the following questions:
+
+- How has the Shark and Awe podcast audience grown over its first year?
+- Which streaming platforms do listeners use to access the podcast?
+- Where are listeners geographically distributed around the world?
+
+# Data sources
+
+This analysis uses three raw datasets, all exported from Spotify for Creators (the podcast's host platform). The first dataset, `engagement_daily.csv`, contains daily engagement metrics including consumption time, average consumption time, comments, and follower counts from August 15, 2025 through November 8, 2026. The second dataset, `apps_platform.csv`, records the all-time distribution of listeners across streaming platforms. The third dataset, `geolocation.csv`, captures listener distribution by country from August 1, 2025 to August 1, 2026, covering the podcast's first full year. Variables across these datasets include dates, categorical labels (platform names, country names), and numeric values representing counts, percentages, and durations. Complete source documentation, including access dates and URLs, is available in the project README.
+
+# Data processing
+
+The raw data required cleaning before it could be visualized. The processing script reads each raw CSV file into R, then applies several transformations to prepare the data for analysis. First, only the relevant columns are kept — empty or redundant columns from the Spotify exports are removed. Next, column names are standardized to a consistent lowercase format, which avoids errors when referencing them later. For the engagement dataset, date values originally stored as plain text are converted into true date values so they can be plotted along a timeline, and any rows with missing values are dropped. Platform percentages are rounded to one decimal place for cleaner presentation, then sorted from highest to lowest. The cleaned datasets are saved as `.rds` files, which is R's native storage format and loads faster than CSV files. The geolocation dataset does not require this pre-processing step, as it is read directly by the mapping script in its raw form.
+
+The exploratory visualization script then reads the cleaned engagement and platform data and generates three figures: It plots follower counts over time to show audience growth, reshapes the engagement data so that comments and consumption time can be plotted together as separate lines on a single chart, and creates a horizontal bar chart ranking listener percentages across streaming platforms. The spatial visualization script reads the raw geolocation data, drops rows with missing values, and standardizes the United States country name so it matches the world map dataset. It then joins the podcast data to a world map of country shapes so each country can be shaded by its share of listeners, with a logarithmic color scale applied to capture the wide range of listener percentages. The map also includes a scale bar and north arrow for geographic reference. All visualizations are exported as `.png` image files for use in reports such as this. 
+
+# Main findings
+
+Over its first year, Shark and Awe showed steady listener growth, strong engagement from a core audience, and a global geographic footprint that reached well beyond its U.S. base. The dataset includes `r nrow(engagement_clean)` days of engagement data, over which the podcast accumulated a total of `r max(engagement_clean$followers)` followers by the end of the observation period.
+
+```{r follower-growth, echo = FALSE, warning = FALSE, message = FALSE, fig.cap = "Daily follower count for the Shark and Awe podcast since its August 2025 launch. Followers accumulated steadily throughout the first year of publication."}
+ggplot(engagement_clean,
+       aes(x = date,
+           y = followers)) +
+  geom_line(color = "steelblue",
+            linewidth = 1) +
+  labs(
+    title = "Shark and Awe Podcast: Follower Growth Over Time",
+    subtitle = "Daily follower count since launch",
+    x = "Date",
+    y = "Followers",
+    caption = "Source: Spotify for Creators") +
+  theme_minimal()
+```
+
+Figure 1 shows a clear upward trajectory in followers from the podcast's launch through the end of the observation period, demonstrating a growing audience.
+
+```{r listener-map, echo = FALSE, fig.cap = "Shark and Awe podcast listener distribution across 46 countries during the first year of the podcast (August 1, 2025 – August 1, 2026). Darker colors indicate countries with higher percentages of listeners. The map reveals a global audience concentrated in English-speaking nations, with additional reach across Europe, South America, Asia, and Oceania.", out.width = "100%"}
+knitr::include_graphics(here("results/img/shark_and_awe_listener_map.png"))
+```
+
+Figure 2 demonstrates that despite being an independent podcast, Shark and Awe has achieved international reach. The United States represents the largest share of listeners, as expected, but the presence of listeners across multiple continents suggests that shark conservation messaging resonates globally.
+
+# References
+
+Spotify for Creators. (2026). *Shark and Awe podcast analytics* [Data set]. Spotify. Retrieved November 8, 2026, from https://creators.spotify.com

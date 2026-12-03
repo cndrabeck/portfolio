@@ -8,6 +8,10 @@ since launch. Understanding these patterns provides insight into the reach
 of shark conservation messaging and helps identify opportunities to expand
 science communication efforts.
 
+## Final report
+
+The final rendered report for this project is available here:[final_report.pdf](final_report.pdf)
+
 ## Data sources
 
 ### `data/raw/engagement_daily.csv`
