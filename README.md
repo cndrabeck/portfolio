@@ -10,7 +10,7 @@ science communication efforts.
 
 ## Final report
 
-The final rendered report for this project is available here:[final_report.pdf](final_report.pdf)
+The final rendered report for this project is available here: [final_report.pdf](final_report.pdf)
 
 ## Data sources
 
